@@ -214,9 +214,9 @@ int MMG2D_cutEdgeTriangle(MMG5_pMesh mesh,MMG5_int k,MMG5_int ia,MMG5_int ib) {
 /**
  * \param mesh pointer to mesh
  * \param ip point index
- * \return index of one elt containing k or 0 (if no elt is found)
+ * \return index of one elt containing ip or 0 (if no elt is found)
  *
- * Return the index of one triangle containing k.
+ * Return the index of one triangle containing ip.
  */
 MMG5_int MMG2D_findTria(MMG5_pMesh mesh,MMG5_int ip) {
   MMG5_pTria    pt,pt1;
