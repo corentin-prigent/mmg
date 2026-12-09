@@ -161,32 +161,6 @@ IF ( LIBMMG_STATIC OR LIBMMG_SHARED )
 
 ENDIF()
 
-IF (MMG_PYTHON_API)
-  IF (NOT LIBMMG_SHARED)
-    MESSAGE ("WARNING: SHARED LIBRARIES MUST BE ACTIVATED TO CREATE PYTHON API (OPTION BUILD_SHARED_LIBS).")
-  ELSE()
-    SET(ENV{HEADER3D_FILE} ${MMG3D_INCLUDE}/libmmg3d.h)
-    SET(ENV{HEADER2D_FILE} ${MMG2D_INCLUDE}/libmmg2d.h)
-    SET(ENV{HEADERS_FILE}  ${MMGS_INCLUDE}/libmmgs.h)
-    IF (APPLE)
-      SET(LIB_EXTENSION ".dylib")
-    ELSEIF (WIN32)
-      SET(LIB_EXTENSION ".dll")
-    ELSE()
-      SET(LIB_EXTENSION ".so")
-    ENDIF()
-    SET(ENV{SHARED_LIB_FILE2D} ${PROJECT_BINARY_DIR}/lib/libmmg2d${LIB_EXTENSION})
-    SET(ENV{SHARED_LIB_FILE3D} ${PROJECT_BINARY_DIR}/lib/libmmg3d${LIB_EXTENSION})
-    SET(ENV{SHARED_LIB_FILES}  ${PROJECT_BINARY_DIR}/lib/libmmgs${LIB_EXTENSION})
-    EXECUTE_PROCESS(COMMAND python3 genpython.py WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/scripts)
-    if (SKBUILD)
-      install(FILES ${PROJECT_SOURCE_DIR}/scripts/mmg.py DESTINATION ${SKBUILD_PLATLIB_DIR})
-    endif()
-  ENDIF()
-
-ENDIF()
-
-
 ###############################################################################
 #####
 #####         Continuous integration
