@@ -35,6 +35,7 @@
 
 #include "libmmg3d.h"
 #include "libmmg3d_private.h"
+#include "libmeshb7.h"
 
 /**
  * \param imprim verbosity level (muted for stdout if -1)
@@ -1056,6 +1057,30 @@ int MMG3D_loadMesh(MMG5_pMesh mesh,const char *filename) {
   if( ier < 1 ) return ier;
 
   fclose(inm);
+  return 1;
+}
+
+int MMG3D_load_mesh_new(MMG5_pMesh mesh, const char *filename) {
+  int64_t idx;
+
+  idx = GmfOpenMesh(filename, GmfRead, &mesh->ver, &mesh->dim);
+
+  mesh->npi = GmfStatKwd(idx, GmfVertices);
+  mesh->nei = GmfStatKwd(idx, GmfTetrahedra);
+
+  mesh->np = mesh->npi;
+  mesh->ne = mesh->nei;
+  MMG3D_zaldy(mesh);
+
+  GmfGotoKwd(idx, GmfVertices);
+
+  for (int i=1; i<=mesh->ne; i++) {
+    MMG5_pPoint ptt = &mesh->point[i];
+    GmfGetLin(idx, GmfVertices, &ptt->c[0], &ptt->c[1] , &ptt->c[2], &ptt->ref);
+  }
+
+  GmfCloseMesh(idx);
+
   return 1;
 }
 

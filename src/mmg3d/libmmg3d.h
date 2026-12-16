@@ -2318,6 +2318,7 @@ LIBMMG3D_EXPORT int  MMG3D_Set_lsBaseReference(MMG5_pMesh mesh, MMG5_pSol sol,MM
  */
   LIBMMG3D_EXPORT int MMG3D_loadMesh(MMG5_pMesh mesh,const char *filename);
 
+  LIBMMG3D_EXPORT int MMG3D_load_mesh_new(MMG5_pMesh mesh,const char *filename);
 /**
  * \brief Load a mesh and possibly a solution in .msh format from file.
  *

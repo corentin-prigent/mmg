@@ -384,7 +384,8 @@ int main(int argc,char *argv[]) {
     break;
 
   case ( MMG5_FMT_MeditASCII ): case ( MMG5_FMT_MeditBinary ):
-    ier = MMG3D_loadMesh(mesh,mesh->namein);
+    //ier = MMG3D_loadMesh(mesh,mesh->namein);
+    ier = MMG3D_load_mesh_new(mesh,mesh->namein);
     if ( ier <  1 ) { break; }
 
     /* In Lagrangian mode, the name of the displacement file has been parsed in ls */
