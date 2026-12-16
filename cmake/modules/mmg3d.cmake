@@ -114,6 +114,8 @@ IF( ELAS_FOUND AND NOT USE_ELAS MATCHES OFF )
   SET( LIBRARIES ${ELAS_LIBRARY} ${LIBRARIES})
 ENDIF()
 
+INCLUDE_DIRECTORIES(AFTER ${libMeshb_INCLUDE_DIRS})
+SET( LIBRARIES ${libMeshb_LIBRARIES} ${LIBRARIES})
 
 ############################################################################
 #####

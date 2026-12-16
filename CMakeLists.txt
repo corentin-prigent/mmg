@@ -211,6 +211,8 @@ ELSE ()
   SET(BUILD_MMGS3D OFF)
 ENDIF()
 
+find_package(libMeshb)
+
 FIND_PACKAGE(Perl)
 IF (NOT PERL_FOUND)
   message(WARNING "Perl not found -> we do not generate Fortran Headers")
