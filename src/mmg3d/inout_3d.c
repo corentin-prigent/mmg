@@ -1061,22 +1061,84 @@ int MMG3D_loadMesh(MMG5_pMesh mesh,const char *filename) {
 }
 
 int MMG3D_load_mesh_new(MMG5_pMesh mesh, const char *filename) {
+  MMG5_int i, k, npreq, ntreq, nqreq, nereq, ncor, nedreq, nr, ng, nc1, nref;
   int64_t idx;
+  MMG5_pPoint ppt;
 
   idx = GmfOpenMesh(filename, GmfRead, &mesh->ver, &mesh->dim);
 
-  mesh->npi = GmfStatKwd(idx, GmfVertices);
-  mesh->nei = GmfStatKwd(idx, GmfTetrahedra);
+  if (!idx) return idx;
+  if(mesh->dim!=3) {
+    fprintf(stderr,"BAD DIMENSION : %d\n",mesh->dim);
+    return -1;
+  }
 
+  mesh->npi    = GmfStatKwd(idx, GmfVertices);
+  npreq        = GmfStatKwd(idx, GmfRequiredVertices);
+  mesh->nti    = GmfStatKwd(idx, GmfTriangles);
+  ntreq        = GmfStatKwd(idx, GmfRequiredTriangles);
+  mesh->nquad  = GmfStatKwd(idx, GmfQuadrilaterals);
+  nqreq        = GmfStatKwd(idx, GmfRequiredQuadrilaterals);
+  mesh->nei    = GmfStatKwd(idx, GmfTetrahedra);
+  mesh->nprism = GmfStatKwd(idx, GmfPrisms);
+  nereq        = GmfStatKwd(idx, GmfRequiredTetrahedra);
+  ncor         = GmfStatKwd(idx, GmfCorners);
+  mesh->nai    = GmfStatKwd(idx, GmfEdges);
+  nedreq       = GmfStatKwd(idx, GmfRequiredEdges);
+  nr           = GmfStatKwd(idx, GmfRidges);
+  ng           = GmfStatKwd(idx, GmfNormals);
+  nc1          = GmfStatKwd(idx, GmfNormalAtVertices);
+
+  if ( !mesh->npi || !mesh->nei ) {
+    fprintf(stderr,"  ** MISSING DATA.\n");
+    fprintf(stderr," Check that your mesh contains points and tetrahedra.\n");
+    fprintf(stderr," Exit program.\n");
+    return -1;
+  }
+  /* memory allocation */
   mesh->np = mesh->npi;
+  mesh->nt = mesh->nti;
   mesh->ne = mesh->nei;
-  MMG3D_zaldy(mesh);
+  mesh->na = mesh->nai;
+  if ( !MMG3D_zaldy(mesh) )  return 0;
+  if (mesh->npmax < mesh->np || mesh->ntmax < mesh->nt || mesh->nemax < mesh->ne) {
+    return -1;
+  }
 
   GmfGotoKwd(idx, GmfVertices);
 
-  for (int i=1; i<=mesh->ne; i++) {
-    MMG5_pPoint ptt = &mesh->point[i];
+  for (k=1; k<=mesh->np; k++) {
+    MMG5_pPoint ptt = &mesh->point[k];
     GmfGetLin(idx, GmfVertices, &ptt->c[0], &ptt->c[1] , &ptt->c[2], &ptt->ref);
+
+    if ( ppt->ref < 0 ) {
+      ppt->ref = -ppt->ref;
+      ++nref;
+    }
+
+    ppt->tag  = MG_NUL;
+    ppt->tmp  = 0;
+  }
+
+  GmfGotoKwd(idx, GmfRequiredVertices);
+
+  for (k=1; k<=npreq; k++) {
+    GmfGetLin(idx, GmfVertices, i);
+    if(i>mesh->np) {
+      fprintf(stderr,"\n  ## Warning: %s: required Vertices number %8d"
+              " ignored.\n",__func__,i);
+    } else {
+      ppt = &mesh->point[i];
+      ppt->tag |= MG_REQ;
+      ppt->tag &= ~MG_NUL;
+    }
+  }
+
+  GmfGotoKwd(idx, GmfTetrahedra);
+
+  for (i=1; i<=mesh->ne; i++) {
+    MMG5_pTetra pt = &mesh->tetra[i];
+    GmfGetLin(idx, GmfTetrahedra, &pt->v[0], &pt->v[1], &pt->v[2], &pt->v[3], &pt->ref);
   }
 
   GmfCloseMesh(idx);
